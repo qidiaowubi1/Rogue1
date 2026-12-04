@@ -167,23 +167,79 @@ button:disabled {
   color: var(--cyan);
 }
 
-/* ===== 标题首页 ===== */
+/* ===== 标题首页（Blender 3D 全景主视觉） ===== */
 .title-screen {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 28px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(0, 240, 255, 0.12), rgba(7, 10, 18, 0.86) 70%),
+    url('../assets/3d/bg_arena.png') center / cover no-repeat fixed;
 }
 
 .title-card {
-  max-width: 780px;
+  max-width: 920px;
   width: 100%;
-  background: rgba(15, 21, 36, 0.9);
-  border: 1px solid rgba(0, 240, 255, 0.3);
-  border-radius: 22px;
-  padding: 40px 36px;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), 0 0 40px rgba(0, 240, 255, 0.1);
+  background: rgba(11, 16, 30, 0.84);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 24px;
+  padding: 36px 36px 32px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.72), 0 0 50px rgba(0, 240, 255, 0.14);
+}
+
+.title-hero-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.title-showcase {
+  position: relative;
+  height: 230px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 60%, rgba(255, 42, 133, 0.18), rgba(7, 10, 18, 0.72) 72%),
+    url('../assets/3d/bg_arena.png') center / cover no-repeat;
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  overflow: hidden;
+  padding: 12px;
+}
+
+.title-showcase img {
+  height: 188px;
+  width: auto;
+  object-fit: contain;
+  animation: floatUnit 3.6s ease-in-out infinite;
+  filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 18px rgba(0, 240, 255, 0.3));
+}
+
+.title-showcase img.boss-preview {
+  height: 204px;
+  animation-delay: -1.6s;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 24px rgba(255, 42, 133, 0.45));
+}
+
+.title-vs-badge {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--cyan);
+  background: rgba(7, 10, 18, 0.82);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  padding: 3px 10px;
+  border-radius: 999px;
 }
 
 .title-badge {
@@ -392,25 +448,111 @@ button:disabled {
   display: grid;
   grid-template-columns: 280px 1fr;
   gap: 18px;
-  background: linear-gradient(180deg, rgba(16, 23, 42, 0.92), rgba(9, 13, 24, 0.95));
-  border: 1px solid var(--border-subtle);
-  border-radius: 18px;
-  padding: 18px 22px;
-  min-height: 260px;
+  background:
+    linear-gradient(180deg, rgba(8, 12, 24, 0.45) 0%, rgba(7, 10, 18, 0.82) 100%),
+    url('../assets/3d/bg_arena.png') center / cover no-repeat;
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  border-radius: 20px;
+  padding: 20px 24px;
+  min-height: 310px;
   position: relative;
+  overflow: hidden;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), inset 0 0 60px rgba(0, 240, 255, 0.08);
 }
 
 .combatant-card {
   position: relative;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(10, 15, 28, 0.66);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  padding: 14px;
+  border-radius: 18px;
+  padding: 14px 14px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
   transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.unit-stage {
+  position: relative;
+  width: 150px;
+  height: 142px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.boss-stage {
+  width: 188px;
+  height: 170px;
+}
+
+.render-3d {
+  position: relative;
+  z-index: 2;
+  width: 138px;
+  height: 138px;
+  object-fit: contain;
+  animation: floatUnit 3.4s ease-in-out infinite;
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 14px rgba(0, 240, 255, 0.25));
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.enemy-render {
+  animation-delay: -1.1s;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 16px rgba(255, 42, 133, 0.28));
+}
+
+.boss-render {
+  width: 176px;
+  height: 176px;
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 24px rgba(255, 42, 133, 0.45));
+}
+
+.holo-pedestal {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 112px;
+  height: 24px;
+  border-radius: 50%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.holo-pedestal.cyan {
+  background: radial-gradient(ellipse at center, rgba(0, 240, 255, 0.42) 0%, rgba(0, 240, 255, 0.08) 58%, transparent 76%);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+}
+
+.holo-pedestal.red {
+  background: radial-gradient(ellipse at center, rgba(255, 77, 109, 0.42) 0%, rgba(255, 42, 133, 0.08) 58%, transparent 76%);
+  box-shadow: 0 0 18px rgba(255, 77, 109, 0.32);
+}
+
+.holo-pedestal.magenta {
+  width: 148px;
+  height: 28px;
+  background: radial-gradient(ellipse at center, rgba(255, 42, 133, 0.52) 0%, rgba(0, 240, 255, 0.12) 60%, transparent 78%);
+  box-shadow: 0 0 28px rgba(255, 42, 133, 0.5);
+}
+
+@keyframes floatUnit {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+.unit-hit {
+  animation: unitShake 0.32s ease-in-out !important;
+}
+
+@keyframes unitShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-9px); filter: brightness(1.7) drop-shadow(0 0 22px #ff2a85); }
+  45% { transform: translateX(8px); }
+  70% { transform: translateX(-5px); }
 }
 
 .player-panel {
@@ -756,14 +898,58 @@ button:disabled {
 }
 
 .card-art {
-  height: 54px;
-  border-radius: 9px;
-  background: rgba(7, 10, 18, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  height: 76px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 45%, rgba(28, 40, 68, 0.85), rgba(6, 9, 18, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--cyan);
+  position: relative;
+  overflow: hidden;
+}
+
+.card-art-3d {
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.65);
+}
+
+.card-emblem-3d {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(1.06);
+  transition: transform 0.2s ease;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
+}
+
+.game-card.playable:hover .card-emblem-3d {
+  transform: scale(1.16);
+}
+
+.card-mini-glyph {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: rgba(7, 10, 18, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.game-card.rarity-rare::after,
+.game-card.rarity-uncommon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 13px;
+  pointer-events: none;
+  background: linear-gradient(125deg, transparent 28%, rgba(255, 255, 255, 0.08) 46%, transparent 64%);
+  opacity: 0.7;
 }
 
 .type-attack .card-art { color: var(--red); }
@@ -950,6 +1136,9 @@ button:disabled {
 }
 
 @media (max-width: 900px) {
+  .title-hero-grid {
+    grid-template-columns: 1fr;
+  }
   .arena {
     grid-template-columns: 1fr;
   }

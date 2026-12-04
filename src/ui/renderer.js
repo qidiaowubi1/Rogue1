@@ -35,7 +35,8 @@ import {
   saveRun,
   skipReward
 } from '../engine/gameState.js';
-import { enemyAvatarSvg, playerAvatarSvg, svgIcon } from './icons.js';
+import { cardArt3dHtml, enemyRenderHtml, playerRenderHtml, svgIcon } from './icons.js';
+import { sfx } from './sfx.js';
 
 const TYPE_LABEL = { attack: '攻击', skill: '技能', power: '能力' };
 const RARITY_LABEL = { starter: '基础', common: '普通', uncommon: '稀有', rare: '史诗' };
@@ -116,7 +117,16 @@ export class GameApp {
 
       const el = document.createElement('div');
       el.className = `fx-float ${fx.type}`;
-      if (fx.type === 'damage') el.textContent = `-${fx.value}`;
+      if (fx.type === 'damage') {
+        el.textContent = `-${fx.value}`;
+        const img = host.querySelector('.render-3d');
+        if (img) {
+          img.classList.remove('unit-hit');
+          void img.offsetWidth;
+          img.classList.add('unit-hit');
+          setTimeout(() => img.classList.remove('unit-hit'), 340);
+        }
+      }
       else if (fx.type === 'block') el.textContent = `+${fx.value} 盾`;
       else if (fx.type === 'heal') el.textContent = `+${fx.value} HP`;
       else el.textContent = fx.text || '';
@@ -188,6 +198,7 @@ export class GameApp {
           <div class="relic-strip">${relicHtml}</div>
         </div>
         <div class="topbar-right">
+          <button class="btn btn-ghost" data-action="toggle-mute">${sfx.muted ? '🔇 静音' : '🔊 音效'}</button>
           <button class="btn btn-ghost" data-action="open-deck">牌组 (${s.deck.length})</button>
           <button class="btn btn-ghost" data-action="open-help">规则说明</button>
           <button class="btn btn-ghost" data-action="restart-run">重开</button>
@@ -201,11 +212,20 @@ export class GameApp {
     return `
       <main class="title-screen">
         <section class="title-card">
-          <span class="title-badge">PROTOTYPE v0.1 // BENCHMARK: SLAY THE SPIRE</span>
-          <h1 class="title-h1">霓虹尖塔：过载协议</h1>
-          <p class="title-sub">
-            以《杀戮尖塔》经典肉鸽构筑骨架为基底，针对前期卡手、构筑 RNG 残酷与单局过长三大痛点进行轻量化改造的暗黑赛博卡牌构筑原型。
-          </p>
+          <div class="title-hero-grid">
+            <div>
+              <span class="title-badge">v0.2 // BLENDER 3D EDITION</span>
+              <h1 class="title-h1">霓虹尖塔：过载协议</h1>
+              <p class="title-sub" style="margin-bottom:0;">
+                以《杀戮尖塔》经典肉鸽构筑骨架为基底，升级 Blender Cycles 3D 硬表面角色/敌人/霓虹舞台资产与全息立体卡面，打造高爽感暗黑赛博卡牌构筑体验。
+              </p>
+            </div>
+            <div class="title-showcase">
+              <img src="./assets/3d/hero_k09.png" alt="K-09 幽灵骇客" draggable="false" />
+              <img class="boss-preview" src="./assets/3d/enemy_boss.png" alt="核心主脑 ZERO" draggable="false" />
+              <span class="title-vs-badge">BLENDER 4.0 CYCLES 3D ASSETS</span>
+            </div>
+          </div>
           <div class="feature-grid">
             <div class="feature-box">
               <h4>① 过载协议 (Overclock)</h4>
@@ -409,7 +429,7 @@ export class GameApp {
             data-action="target-enemy"
             data-enemy-uid="${e.uid}">
             <div class="intent-badge ${intentClass}" title="${intent.label}">${intentText}</div>
-            ${enemyAvatarSvg(e.silhouette)}
+            ${enemyRenderHtml(e.silhouette, e.name)}
             <div class="unit-name">${e.name}</div>
             <div class="hp-bar-wrap">
               <div class="hp-bar-fill" style="width:${hpPct}%;"></div>
@@ -482,7 +502,7 @@ export class GameApp {
             <div class="intent-badge defend" style="background:rgba(0,240,255,0.12);border-color:rgba(0,240,255,0.4);color:var(--cyan);">
               第 ${c.turn} 回合 ${p.overclockedThisTurn ? '· ⚡过载中' : ''}
             </div>
-            ${playerAvatarSvg()}
+            ${playerRenderHtml()}
             <div class="unit-name">${this.state.player.name}</div>
             <div class="hp-bar-wrap">
               <div class="hp-bar-fill player-fill" style="width:${playerHpPct}%;"></div>
@@ -569,7 +589,7 @@ export class GameApp {
         <div class="card-header">
           <div class="card-name ${c.upgraded ? 'upgraded' : ''}">${c.displayName}</div>
         </div>
-        <div class="card-art">${svgIcon(c.icon, 28)}</div>
+        ${cardArt3dHtml(c)}
         <div class="card-type-pill">
           <span>${TYPE_LABEL[c.type]}</span>
           <span>${RARITY_LABEL[c.rarity]}</span>
@@ -925,6 +945,10 @@ export class GameApp {
 
     const targetUid = card.target === 'enemy' ? combat.enemies[0]?.uid : null;
     if (playCard(combat, cardUid, targetUid)) {
+      if (card.type === 'attack') sfx.attack();
+      else if (card.type === 'power') sfx.power();
+      else sfx.shield();
+      if (combat.status === 'victory') sfx.victory();
       this.syncCombatFx();
       saveRun(this.state);
       this.render();
@@ -935,6 +959,7 @@ export class GameApp {
     const combat = this.state.combat;
     if (!combat) return;
     if (triggerOverclock(combat)) {
+      sfx.overclock();
       this.state.stats.overclocksUsed += 1;
       this.syncCombatFx();
       saveRun(this.state);
@@ -945,6 +970,7 @@ export class GameApp {
   handleEndTurn() {
     const combat = this.state.combat;
     if (!combat || combat.status !== 'ongoing') return;
+    sfx.click();
     endPlayerTurn(combat);
     this.syncCombatFx();
     saveRun(this.state);
@@ -979,6 +1005,12 @@ export class GameApp {
       this.render();
     });
 
+    bind('[data-action="toggle-mute"]', () => {
+      const muted = sfx.toggleMute();
+      this.showToast(muted ? '已静音' : '已开启赛博音效');
+      this.render();
+    });
+
     bind('[data-action="open-deck"]', () => {
       this.modal = {
         type: 'deck',
@@ -1005,6 +1037,7 @@ export class GameApp {
       e.stopPropagation();
       const uid = el.getAttribute('data-card-uid');
       if (cacheCardFromHand(this.state.combat, uid)) {
+        sfx.cache();
         saveRun(this.state);
         this.showToast('已存入缓存槽：下回合返还手牌且费用 -1');
         this.render();
@@ -1015,11 +1048,29 @@ export class GameApp {
       this.handleCardClick(el.getAttribute('data-card-uid'));
     });
 
+    // 3D 卡牌悬停微倾斜透视效果
+    this.root.querySelectorAll('.game-card.playable').forEach((cardEl) => {
+      cardEl.addEventListener('pointermove', (e) => {
+        const rect = cardEl.getBoundingClientRect();
+        const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -14;
+        const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 14;
+        cardEl.style.transform = `perspective(650px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) translateY(-10px) scale(1.03)`;
+      });
+      cardEl.addEventListener('pointerleave', () => {
+        cardEl.style.transform = '';
+      });
+    });
+
     bind('[data-action="target-enemy"]', (el) => {
       const combat = this.state.combat;
       if (!combat || !combat.selectedCardUid) return;
+      const cardInst = combat.hand.find((h) => h.uid === combat.selectedCardUid);
+      const card = cardInst ? resolveCard(cardInst) : null;
       const enemyUid = el.getAttribute('data-enemy-uid');
       if (playCard(combat, combat.selectedCardUid, enemyUid)) {
+        if (card?.type === 'attack') sfx.attack();
+        else sfx.shield();
+        if (combat.status === 'victory') sfx.victory();
         this.syncCombatFx();
         saveRun(this.state);
         this.render();

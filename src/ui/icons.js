@@ -100,3 +100,37 @@ export function playerAvatarSvg() {
     <path d="M38 82h44l-8 14H46z" fill="#1e293b" stroke="#ff2a85" stroke-width="2"/>
   </svg>`;
 }
+
+const VALID_SILHOUETTES = new Set(['drone', 'stalker', 'bruiser', 'ice', 'mech', 'boss']);
+
+export function playerRenderHtml() {
+  return `
+    <div class="unit-stage player-stage">
+      <div class="holo-pedestal cyan"></div>
+      <img class="render-3d player-render" src="./assets/3d/hero_k09.png" alt="K-09 幽灵骇客" draggable="false" />
+    </div>
+  `;
+}
+
+export function enemyRenderHtml(silhouette, name = 'Enemy') {
+  if (!VALID_SILHOUETTES.has(silhouette)) {
+    return enemyAvatarSvg(silhouette);
+  }
+  const isBoss = silhouette === 'boss';
+  return `
+    <div class="unit-stage ${isBoss ? 'boss-stage' : 'enemy-stage'}">
+      <div class="holo-pedestal ${isBoss ? 'magenta' : 'red'}"></div>
+      <img class="render-3d ${isBoss ? 'boss-render' : 'enemy-render'}" src="./assets/3d/enemy_${silhouette}.png" alt="${name}" draggable="false" />
+    </div>
+  `;
+}
+
+export function cardArt3dHtml(card) {
+  const emblem = card.archetype === 'overclock' ? 'overclock' : card.type;
+  return `
+    <div class="card-art card-art-3d">
+      <img class="card-emblem-3d" src="./assets/3d/emblem_${emblem}.png" alt="${card.displayName}" draggable="false" />
+      <span class="card-mini-glyph">${svgIcon(card.icon, 16)}</span>
+    </div>
+  `;
+}

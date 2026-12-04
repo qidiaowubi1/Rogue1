@@ -25,6 +25,7 @@ INCLUDE_PATHS = [
     "vercel.json",
     "styles",
     "src",
+    "assets",
 ]
 
 
